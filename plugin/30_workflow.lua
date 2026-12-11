@@ -112,7 +112,7 @@ later(function()
       { "<Leader>gC", "<Cmd>Git commit --amend<CR>", "Commit amend" },
       { "<Leader>gd", "<Cmd>Git diff<CR>", "Diff" },
       { "<Leader>gD", "<Cmd>Git diff -- %<CR>", "Diff buffer" },
-      { "<Leader>gl, ", "<Cmd>" .. git_log_cmd .. "<CR>", "Log" },
+      { "<Leader>gl", "<Cmd>" .. git_log_cmd .. "<CR>", "Log" },
       { "<Leader>gL", "<Cmd>" .. git_log_buf_cmd .. "<CR>", "Log buffer" },
       { "<Leader>go", "<Cmd>lua MiniDiff.toggle_overlay()<CR>", "Toggle overlay" },
       { "<Leader>gs", "<Cmd>lua MiniGit.show_at_cursor()<CR>", "Show at cursor" },
@@ -274,7 +274,7 @@ end)
 local session_new = 'vim.ui.input({ prompt = "Session name: " }, MiniSessions.write)'
 now(function()
   require("mini.sessions").setup {
-    autowerite = true,
+    autowrite = true,
   }
 
   map {

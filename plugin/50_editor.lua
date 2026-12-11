@@ -57,7 +57,7 @@ later(function()
   local indent = require "blink.indent"
   map {
     n = {
-      { "<Leader>oi", "<Cmd>lua indent.enable(not indent.is_enabled())<CR>", "Toggle indent guides" },
+      { "<Leader>oi", function() indent.enable(not indent.is_enabled()) end, "Toggle indent guides" },
     },
   }
 end)

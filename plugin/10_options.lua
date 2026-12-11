@@ -15,6 +15,7 @@ g.mapleader = " " -- Use `<Space>` as <Leader> key
 -- Disable built-in plugins ----------------------------------------------
 g.loaded_netrw = 1 -- Disable netrw (for file explorer plugin)
 g.loaded_netrwPlugin = 1 -- Disable netrwPlugin (for file explorer plugin)
+g.loaded_nvim_dir_plugin = 1 -- Disable built-in dir browser (Neovim 0.13+)
 
 -- Mouse and undo -------------------------------------------------
 o.mouse = "a" -- Enable mouse
@@ -25,6 +26,7 @@ o.undofile = true -- Enable persistent undo
 
 -- Performance -------------------------------------------------------------
 o.shada = "'100,<50,s10,:1000,/100,@100,h" -- Limit ShaDa file (for startup)
+o.updatetime = 250 -- Trigger CursorHold faster (e.g. current_line diagnostics in 0.13+)
 
 -- Enable all filetype plugins and syntax --------------------------
 vim.cmd "filetype plugin indent on"
