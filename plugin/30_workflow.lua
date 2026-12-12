@@ -16,7 +16,7 @@ now(
       mappings = {
         basic = true,
         windows = true,
-        move_with_alt = true,
+        move_with_alt = false, -- handled by mini.move
       },
     }
   end
@@ -50,7 +50,7 @@ later(function()
     clues = {
       {
         { mode = "n", keys = "<Leader>b", desc = "+Buffer" },
-        { mode = "n", keys = "<Leader>e", desc = "+Explore/Edit" },
+        { mode = "n", keys = "<Leader>a", desc = "+Aerial" },
         { mode = "n", keys = "<Leader>d", desc = "+Diffview" },
         { mode = "n", keys = "<Leader>f", desc = "+Find" },
         { mode = "n", keys = "<Leader>g", desc = "+Git" },
@@ -61,6 +61,8 @@ later(function()
         { mode = "n", keys = "<Leader>t", desc = "+Terminal" },
         { mode = "n", keys = "<Leader>v", desc = "+Visits" },
         { mode = "n", keys = "<Leader>p", desc = "+Package" },
+        { mode = { "n", "x" }, keys = "<Leader>r", desc = "+Replace" },
+        { mode = "n", keys = "<Leader>x", desc = "+Quickfix" },
 
         { mode = "x", keys = "<Leader>g", desc = "+Git" },
         { mode = "x", keys = "<Leader>l", desc = "+Language" },
@@ -126,9 +128,19 @@ end)
 later(function()
   vim.pack.add {
     { src = "https://github.com/dlyongemallo/diffview.nvim" },
+    -- Neogit hard dependency (diffview here is a soft one)
+    "https://github.com/nvim-lua/plenary.nvim",
+    "https://github.com/NeogitOrg/neogit",
   }
 
   require("diffview").setup()
+
+  -- Set up Neogit after diffview so `integrations.diffview` can find it.
+  -- Inside Neogit, diffs open in diffview (close with <Leader>dc or `q`).
+  require("neogit").setup {
+    integrations = { diffview = true, fzf_lua = true },
+    graph_style = "unicode",
+  }
 
   map {
     n = {
@@ -138,6 +150,11 @@ later(function()
       { "<Leader>dh", "<Cmd>DiffviewFileHistory<CR>", "Repository history" },
       { "<Leader>dH", "<Cmd>DiffviewFileHistory %<CR>", "Current file history" },
       { "<Leader>dc", "<Cmd>DiffviewClose<CR>", "Close diffview" },
+      { "<Leader>gg", "<Cmd>Neogit<CR>", "Neogit" },
+      { "<Leader>gG", "<Cmd>Neogit cwd=%:p:h<CR>", "Neogit (file dir repo)" },
+      { "<Leader>gb", "<Cmd>Neogit branch<CR>", "Neogit branch" },
+      { "<Leader>gP", "<Cmd>Neogit pull<CR>", "Neogit pull" },
+      { "<Leader>gp", "<Cmd>Neogit push<CR>", "Neogit push" },
     },
   }
 end)
@@ -170,103 +187,55 @@ now_if_args(function()
 end)
 
 now(function()
-  vim.pack.add {
-    {
-      src = "https://github.com/nvim-neo-tree/neo-tree.nvim",
-      version = vim.version.range "3",
-    },
-    "https://github.com/nvim-lua/plenary.nvim",
-    "https://github.com/MunifTanjim/nui.nvim",
-    "https://github.com/nvim-tree/nvim-web-devicons",
-  }
+  vim.pack.add { "https://github.com/stevearc/oil.nvim" }
 
-  require("neo-tree").setup {
-    close_if_last_window = true, -- Quit when Neo-tree is the only window left.
-    popup_border_style = "",
-    open_files_do_not_replace_types = { "terminal", "trouble", "qf" },
-    default_component_configs = {
-      git_status = {
-        symbols = {
-          -- Change type
-          added = "✚", -- NOTE: you can set any of these to an empty string to not show them
-          deleted = "✖",
-          modified = "",
-          renamed = "󰁕",
-          -- Status type
-          untracked = "",
-          ignored = "",
-          unstaged = "󰄱",
-          staged = "",
-          conflict = "",
-        },
-      },
-      type = {
-        enabled = true,
-        width = 10, -- width of the column
-        required_width = 122, -- min width of window required to show this column
-      },
-      created = {
-        enabled = true,
-        width = 20, -- width of the column
-        required_width = 110, -- min width of window required to show this column
-      },
-    },
-    window = {
-      position = "right",
-      width = 30,
-    },
+  -- Oil replaces netrw, so `nvim <dir>` opens it automatically.
+  require("oil").setup {
+    default_file_explorer = true,
+    columns = { "icon" }, -- icons are provided by mini.icons (mocked devicons)
+    view_options = { show_hidden = true },
   }
 
   map {
     n = {
-      { "<Leader>e", "<Cmd>Neotree toggle<CR>", "Toggle Explorer" },
-      { "<Leader>E", "<Cmd>Neotree focus<CR>", "Focus Explorer" },
+      { "<Leader>e", "<Cmd>Oil<CR>", "Explorer (parent dir of file)" },
+      { "<Leader>E", "<Cmd>Oil .<CR>", "Explorer (cwd)" },
     },
   }
 end)
 
-local pick_added_hunks_buf = '<Cmd>Pick git_hunks path="%" scope="staged"<CR>'
-local pick_workspace_symbols_live = '<Cmd>Pick lsp scope="workspace_symbol_live"<CR>'
 later(function()
-  require("mini.pick").setup {
-    window = {
-      config = function()
-        local height = math.floor(0.618 * vim.o.lines)
-        local width = math.floor(0.618 * vim.o.columns)
-        return {
-          anchor = "NW",
-          height = height,
-          width = width,
-          row = math.floor(0.5 * (vim.o.lines - height)),
-          col = math.floor(0.5 * (vim.o.columns - width)),
-        }
-      end,
-    },
+  vim.pack.add { "https://github.com/ibhagwan/fzf-lua" }
+
+  local fzf = require "fzf-lua"
+  fzf.setup {
+    winopts = { height = 0.618, width = 0.618 },
   }
+  -- Use fzf-lua for vim.ui.select (code actions, session picker, etc.)
+  fzf.register_ui_select()
+
+  local function f(name, opts) return function() fzf[name](opts) end end
 
   map {
     n = {
-      { "<Leader>f/", '<Cmd>Pick history scope="/"<CR>', "History ('/')" },
-      { "<Leader>f:", '<Cmd>Pick history scope=":"<CR>', "History (':')" },
-      { "<Leader>fa", '<Cmd>Pick git_hunks scope="staged"<CR>', "Added hunks (all)" },
-      { "<Leader>fA", pick_added_hunks_buf, "Added hunks (buf)" },
-      { "<Leader>fb", "<Cmd>Pick buffers<CR>", "Buffers" },
-      { "<Leader>fc", "<Cmd>Pick git_commits<CR>", "Commits (all)" },
-      { "<Leader>fC", '<Cmd>Pick git_commits path="%"<CR>', "Commits (buf)" },
-      { "<Leader>fd", '<Cmd>Pick diagnostic scope="all"<CR>', "Diagnostic workspace" },
-      { "<Leader>fD", '<Cmd>Pick diagnostic scope="current"<CR>', "Diagnostic buffer" },
-      { "<Leader>ff", "<Cmd>Pick files<CR>", "Files" },
-      { "<Leader>fg", "<Cmd>Pick grep_live<CR>", "Grep live" },
-      { "<Leader>fG", '<Cmd>Pick grep pattern="<cword>"<CR>', "Grep current word" },
-      { "<Leader>fh", "<Cmd>Pick help<CR>", "Help tags" },
-      { "<Leader>fH", "<Cmd>Pick hl_groups<CR>", "Highlight groups" },
-      { "<Leader>fl", '<Cmd>Pick buf_lines scope="all"<CR>', "Lines (all)" },
-      { "<Leader>fL", '<Cmd>Pick buf_lines scope="current"<CR>', "Lines (buf)" },
-      { "<Leader>fm", "<Cmd>Pick git_hunks<CR>", "Modified hunks (all)" },
-      { "<Leader>fM", '<Cmd>Pick git_hunks path="%"<CR>', "Modified hunks (buf)" },
-      { "<Leader>fr", "<Cmd>Pick resume<CR>", "Resume" },
-      { "<Leader>fR", '<Cmd>Pick lsp scope="references"<CR>', "References (LSP)" },
-      { "<Leader>fs", pick_workspace_symbols_live, "Symbols workspace (live)" },
+      { "<Leader>f/", f "search_history", "History ('/')" },
+      { "<Leader>f:", f "command_history", "History (':')" },
+      { "<Leader>fa", f "git_status", "Git status (changed files)" },
+      { "<Leader>fb", f "buffers", "Buffers" },
+      { "<Leader>fc", f "git_commits", "Commits (all)" },
+      { "<Leader>fC", f "git_bcommits", "Commits (buf)" },
+      { "<Leader>fd", f "diagnostics_workspace", "Diagnostic workspace" },
+      { "<Leader>fD", f "diagnostics_document", "Diagnostic buffer" },
+      { "<Leader>ff", f "files", "Files" },
+      { "<Leader>fg", f "live_grep", "Grep live" },
+      { "<Leader>fG", f "grep_cword", "Grep current word" },
+      { "<Leader>fh", f "helptags", "Help tags" },
+      { "<Leader>fH", f "highlights", "Highlight groups" },
+      { "<Leader>fl", f "lines", "Lines (all)" },
+      { "<Leader>fL", f "blines", "Lines (buf)" },
+      { "<Leader>fr", f "resume", "Resume" },
+      { "<Leader>fR", f "lsp_references", "References (LSP)" },
+      { "<Leader>fs", f "lsp_live_workspace_symbols", "Symbols workspace (live)" },
     },
   }
 end)
@@ -290,11 +259,17 @@ end)
 
 local make_pick_core = function(cwd, desc)
   return function()
+    local fzf = require "fzf-lua"
     local sort_latest = MiniVisits.gen_sort.default { recency_weight = 1 }
-    local local_opts = { cwd = cwd, filter = "core", sort = sort_latest }
-    MiniExtra.pickers.visit_paths(local_opts, { source = { name = desc } })
+    local paths = MiniVisits.list_paths(cwd, { filter = "core", sort = sort_latest })
+    fzf.fzf_exec(paths, {
+      prompt = desc .. "> ",
+      previewer = "builtin",
+      actions = fzf.defaults.actions.files,
+    })
   end
 end
+
 later(function()
   require("mini.visits").setup()
 

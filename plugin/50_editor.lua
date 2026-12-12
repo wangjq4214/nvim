@@ -206,3 +206,74 @@ later(function()
 
   require('render-markdown').setup({})
 end)
+
+later(function()
+  vim.pack.add { "https://github.com/MagicDuck/grug-far.nvim" }
+
+  require("grug-far").setup {}
+
+  map {
+    n = {
+      { "<Leader>rr", "<Cmd>GrugFar<CR>", "Search & replace" },
+      {
+        "<Leader>rw",
+        function() require("grug-far").open { prefills = { search = vim.fn.expand "<cword>" } } end,
+        "Search & replace current word",
+      },
+      {
+        "<Leader>rf",
+        function() require("grug-far").open { prefills = { paths = vim.fn.expand "%" } } end,
+        "Search & replace in current file",
+      },
+    },
+    x = {
+      {
+        "<Leader>rr",
+        function() require("grug-far").with_visual_selection() end,
+        "Search & replace selection",
+      },
+    },
+  }
+end)
+
+later(function()
+  vim.pack.add { "https://github.com/stevearc/quicker.nvim" }
+
+  require("quicker").setup {
+    keys = {
+      {
+        ">",
+        function() require("quicker").expand { before = 2, after = 2, add_to_existing = true } end,
+        desc = "Expand quickfix context",
+      },
+      { "<", function() require("quicker").collapse() end, desc = "Collapse quickfix context" },
+    },
+  }
+
+  map {
+    n = {
+      { "<Leader>xq", function() require("quicker").toggle() end, "Toggle quickfix" },
+      { "<Leader>xl", function() require("quicker").toggle { loclist = true } end, "Toggle loclist" },
+    },
+  }
+end)
+
+later(function()
+  vim.pack.add { "https://github.com/stevearc/aerial.nvim" }
+
+  require("aerial").setup {
+    backends = { "lsp", "treesitter", "markdown", "man" },
+    layout = { default_direction = "prefer_right" },
+    on_attach = function(bufnr)
+      vim.keymap.set("n", "[[", "<Cmd>AerialPrev<CR>", { buffer = bufnr, desc = "Aerial prev symbol" })
+      vim.keymap.set("n", "]]", "<Cmd>AerialNext<CR>", { buffer = bufnr, desc = "Aerial next symbol" })
+    end,
+  }
+
+  map {
+    n = {
+      { "<Leader>aa", "<Cmd>AerialToggle!<CR>", "Toggle outline" },
+      { "<Leader>an", "<Cmd>AerialNavToggle<CR>", "Toggle symbol navigator" },
+    },
+  }
+end)

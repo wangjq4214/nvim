@@ -11,7 +11,9 @@ local map = utils.map
 
 map {
   n = {
-    { "<Leader>q", "<Cmd>:q<CR>", "Quit" },
+    { "<Leader>q", "<Cmd>q<CR>", "Quit window" },
+    { "<Leader>Q", "<Cmd>qa<CR>", "Quit all" },
+    { "<Leader>w", "<Cmd>write<CR>", "Write" },
   },
 }
 
@@ -28,23 +30,24 @@ map {
 
 map {
   n = {
-    { "<Leader>la", "<Cmd>lua vim.lsp.buf.code_action()<CR>", "Actions" },
     { "<Leader>ld", "<Cmd>lua vim.diagnostic.open_float()<CR>", "Diagnostic popup" },
     { "<Leader>lf", '<Cmd>lua require("conform").format()<CR>', "Format" },
-    { "<Leader>li", "<Cmd>lua vim.lsp.buf.implementation()<CR>", "Implementation" },
-    { "<Leader>lh", "<Cmd>lua vim.lsp.buf.hover()<CR>", "Hover" },
     { "<Leader>ll", "<Cmd>lua vim.lsp.codelens.run()<CR>", "Lens" },
-    { "<Leader>lr", "<Cmd>lua vim.lsp.buf.rename()<CR>", "Rename" },
-    { "<Leader>lR", "<Cmd>lua vim.lsp.buf.references()<CR>", "References" },
-    { "<Leader>ls", "<Cmd>lua vim.lsp.buf.definition()<CR>", "Source definition" },
-    { "<Leader>lt", "<Cmd>lua vim.lsp.buf.type_definition()<CR>", "Type definition" },
   },
   x = {
     { "<Leader>lf", '<Cmd>lua require("conform").format()<CR>', "Format selection" },
   },
 }
 
+-- Buffer-local `gd` only when an LSP is attached (keeps built-in `gd` otherwise)
+utils.new_autocmd("LspAttach", "*", function(ev)
+  vim.keymap.set("n", "gd", vim.lsp.buf.definition, { buffer = ev.buf, desc = "Definition" })
+end, "LSP: gd to definition")
+
 map {
+  t = {
+    { "<Esc><Esc>", "<C-\\><C-n>", "Exit terminal mode" },
+  },
   n = {
     { "<Leader>tT", "<Cmd>horizontal term<CR>", "Terminal (horizontal)" },
     { "<Leader>tt", "<Cmd>vertical term<CR>", "Terminal (vertical)" },
@@ -53,7 +56,7 @@ map {
 
 map {
   n = {
-    { "|", "<Cmd>vsplit<CR>", "Vertical split" },
-    { "-", "<Cmd>split<CR>", "Horizontal split" },
+    { "<Leader>|", "<Cmd>vsplit<CR>", "Vertical split" },
+    { "<Leader>-", "<Cmd>split<CR>", "Horizontal split" },
   },
 }

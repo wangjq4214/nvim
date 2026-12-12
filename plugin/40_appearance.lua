@@ -36,7 +36,12 @@ now(function()
   -- vim.cmd "colorscheme miniwinter"
 end)
 
-later(function() require("mini.animate").setup() end)
+later(function()
+  require("mini.animate").setup {
+    -- Only the cursor path animation is disabled
+    cursor = { enable = false },
+  }
+end)
 
 later(function() require("mini.cursorword").setup() end)
 
